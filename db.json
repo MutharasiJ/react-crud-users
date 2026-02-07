@@ -1,0 +1,39 @@
+{
+  "users": [
+    {
+      "id": "9f66",
+      "firstName": "Mohan",
+      "lastName": "Dhanasekaran",
+      "phone": "0733914501",
+      "email": "mohandhanasekaran71@gmail.com"
+    },
+    {
+      "id": "31a0",
+      "firstName": "Mohan",
+      "lastName": "Muthu",
+      "phone": "7339145205",
+      "email": "mohanmuthu712@gmail.com"
+    },
+    {
+      "id": "e7f8",
+      "firstName": "Mohannnn",
+      "lastName": "Muthu",
+      "phone": "7339145205",
+      "email": "mohanmuthu712@gmail.com"
+    },
+    {
+      "id": "617a",
+      "firstName": "Mutharasi",
+      "lastName": "J",
+      "phone": "8754248057",
+      "email": "mutharasijoseph71@gmail.com"
+    },
+    {
+      "id": "b1b0",
+      "firstName": "Arasi",
+      "lastName": "J",
+      "phone": "8754248057",
+      "email": "mutharasijoseph71@gmail.com"
+    }
+  ]
+}
