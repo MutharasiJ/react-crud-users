@@ -8,18 +8,20 @@ interface Props {
 
 export default function UserList({ users, onEdit, onDelete }: Props) {
   return (
-    <div className="card shadow-sm mt-4">
+    <div className="card shadow border-0">
       <div className="card-header bg-dark text-white">
-        <h5 className="mb-0">Users List</h5>
+        <h4 className="mb-0 fw-bold" style={{ fontSize: "22px" }}>
+          Users List
+        </h4>
       </div>
 
       <div className="table-responsive">
-        <table className="table table-striped table-hover align-middle mb-0">
+        <table className="table table-hover align-middle mb-0">
           <thead className="table-dark">
             <tr>
-              <th>Name</th>
-              <th>Phone</th>
-              <th>Email</th>
+              <th className="ps-4">Name</th>
+              <th className="text-center">Phone</th>
+              <th className="text-center">Email</th>
               <th className="text-center">Actions</th>
             </tr>
           </thead>
@@ -27,27 +29,27 @@ export default function UserList({ users, onEdit, onDelete }: Props) {
           <tbody>
             {users.length === 0 ? (
               <tr>
-                <td colSpan={4} className="text-center text-muted py-4">
+                <td colSpan={4} className="text-center py-5 text-muted">
                   No users found
                 </td>
               </tr>
             ) : (
-              users.map(user => (
+              users.map((user) => (
                 <tr key={user.id}>
-                  <td className="fw-semibold">
+                  <td className="fw-semibold ps-4">
                     {user.firstName} {user.lastName}
                   </td>
-                  <td>{user.phone}</td>
-                  <td>{user.email}</td>
+                  <td className="text-center">{user.phone}</td>
+                  <td className="text-center">{user.email.toLowerCase()}</td>
                   <td className="text-center">
                     <button
-                      className="btn btn-sm btn-outline-warning me-2"
+                      className="btn btn-primary me-2 px-3"
                       onClick={() => onEdit(user)}
                     >
                       Edit
                     </button>
                     <button
-                      className="btn btn-sm btn-outline-danger"
+                      className="btn btn-danger px-3"
                       onClick={() => onDelete(user.id!)}
                     >
                       Delete

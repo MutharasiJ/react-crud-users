@@ -4,58 +4,142 @@ import UserForm from "../components/UserForm";
 import UserList from "../components/UserList";
 import * as api from "../api/userApi";
 import type { User } from "../models/User";
+import "react-toastify/dist/ReactToastify.css";
 
 export default function UsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [editUser, setEditUser] = useState<User | null>(null);
+  const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const usersPerPage = 5;
 
   const loadUsers = async () => {
-    const res = await api.getUsers();
-    setUsers(res.data);
+    try {
+      const res = await api.getUsers();
+      setUsers(res.data);
+    } catch (err) {
+      console.error("Load users error:", err);
+      toast.error("Failed to load users", { theme: "colored" });
+    }
   };
 
   useEffect(() => {
     loadUsers();
   }, []);
 
+  // Save / Update User
   const handleSaveUser = async (user: User) => {
+    setLoading(true);
     try {
       if (user.id) {
         await api.updateUser(user.id, user);
-        toast.success("User updated");
+        toast.info("User updated", { theme: "colored" });
       } else {
         await api.createUser(user);
-        toast.success("User added");
+        toast.success("User added", { theme: "colored" });
       }
       setEditUser(null);
       loadUsers();
     } catch (err) {
-      // show error and log details for debugging
-      toast.error("Save failed");
-      // eslint-disable-next-line no-console
-      console.error("Save user failed", err);
+      console.error("Save error:", err);
+      toast.error("Save failed", { theme: "colored" });
+    } finally {
+      setLoading(false);
     }
   };
 
+  // Delete User
+  const handleDelete = async (id: number) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this user?"
+    );
+    if (!confirmDelete) return;
+
+    try {
+      await api.deleteUser(id);
+      toast.error("User deleted", { theme: "colored" });
+      loadUsers();
+    } catch (err) {
+      console.error("Delete error:", err);
+      toast.error("Delete failed", { theme: "colored" });
+    }
+  };
+
+  // Filter users by search
+  const filteredUsers = users.filter((u) =>
+    `${u.firstName} ${u.lastName}`.toLowerCase().includes(search.toLowerCase())
+  );
+
+  // Pagination
+  const indexOfLast = currentPage * usersPerPage;
+  const indexOfFirst = indexOfLast - usersPerPage;
+  const currentUsers = filteredUsers.slice(indexOfFirst, indexOfLast);
+  const totalPages = Math.ceil(filteredUsers.length / usersPerPage);
+
   return (
-    <div className="container mt-4">
-      <ToastContainer />
+    <div className="container-fluid px-4 py-5">
+      <ToastContainer position="top-right" autoClose={2000} />
 
-      <UserForm
-        onSubmit={handleSaveUser}
-        defaultValues={editUser}
-        cancelEdit={() => setEditUser(null)}
-      />
+      {/* Form */}
+      <div className="row justify-content-center mb-4">
+        <div className="col-12 col-md-10 col-lg-8">
+          <UserForm
+            onSubmit={handleSaveUser}
+            defaultValues={editUser}
+            cancelEdit={() => setEditUser(null)}
+            loading={loading}
+          />
+        </div>
+      </div>
 
-      <UserList
-        users={users}
-        onEdit={(user) => setEditUser(user)}
-        onDelete={async (id) => {
-          await api.deleteUser(id);
-          toast.success("User deleted");
-          loadUsers();
-        }}
-      />
+      {/* Search */}
+      <div className="row justify-content-center mb-4 mt-4">
+        <div className="col-12 col-md-10 col-lg-8">
+          <div className="input-group shadow-sm p-2 rounded bg-white">
+            <span className="input-group-text bg-white border-0">
+              <i className="bi bi-search"></i>
+            </span>
+            <input
+              type="text"
+              className="form-control border-0"
+              placeholder="Search by name..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="row justify-content-center">
+        <div className="col-12 col-md-10 col-lg-8">
+          <UserList
+            users={currentUsers}
+            onEdit={(user) => setEditUser(user)}
+            onDelete={handleDelete}
+          />
+        </div>
+      </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="row justify-content-center mt-3">
+          <div className="col-12 col-md-10 col-lg-8 text-center">
+            {[...Array(totalPages)].map((_, i) => (
+              <button
+                key={i}
+                className={`btn btn-sm mx-1 ${
+                  currentPage === i + 1 ? "btn-primary" : "btn-outline-primary"
+                }`}
+                onClick={() => setCurrentPage(i + 1)}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

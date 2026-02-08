@@ -1,4 +1,4 @@
-import UsersPage from "./pages/UsersPage.tsx";
+import UsersPage from "./pages/UsersPage";
 
 function App() {
   return <UsersPage />;
