@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import type { User } from "../models/User";
 
 type FormState = {
-  id?: number;
+  id?: string;
   firstName: string;
   lastName: string;
   phone: string;

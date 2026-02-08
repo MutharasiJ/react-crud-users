@@ -30,6 +30,20 @@ export default function UsersPage() {
 
   // Save / Update User
   const handleSaveUser = async (user: User) => {
+    // Duplicate check (email or phone)
+    const duplicate = users.some(
+      (u) =>
+        (u.email === user.email || u.phone === user.phone) &&
+        u.id !== user.id
+    );
+
+    if (duplicate) {
+      toast.warning("User with same Email or Phone already exists", {
+        theme: "colored",
+      });
+      return;
+    }
+
     setLoading(true);
     try {
       if (user.id) {
@@ -49,8 +63,8 @@ export default function UsersPage() {
     }
   };
 
-  // Delete User
-  const handleDelete = async (id: number) => {
+  // Delete User  (ONLY CHANGE HERE → id: string)
+  const handleDelete = async (id: string) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this user?"
     );

@@ -3,7 +3,7 @@ import type { User } from "../models/User";
 interface Props {
   users: User[];
   onEdit: (user: User) => void;
-  onDelete: (id: number) => void;
+  onDelete: (id: string) => void;
 }
 
 export default function UserList({ users, onEdit, onDelete }: Props) {

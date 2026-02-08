@@ -1,5 +1,5 @@
 export interface User {
-  id?: number;
+  id?: string;   // IMPORTANT → string
   firstName: string;
   lastName: string;
   phone: string;
