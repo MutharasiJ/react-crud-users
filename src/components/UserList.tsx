@@ -34,29 +34,34 @@ export default function UserList({ users, onEdit, onDelete }: Props) {
                 </td>
               </tr>
             ) : (
-              users.map((user) => (
-                <tr key={user.id}>
-                  <td className="fw-semibold ps-4">
-                    {user.firstName} {user.lastName}
-                  </td>
-                  <td className="text-center">{user.phone}</td>
-                  <td className="text-center">{user.email.toLowerCase()}</td>
-                  <td className="text-center">
-                    <button
-                      className="btn btn-primary me-2 px-3"
-                      onClick={() => onEdit(user)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="btn btn-danger px-3"
-                      onClick={() => onDelete(user.id!)}
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))
+              users.map((user) => {
+                const firstName = user.firstName || "";
+                const lastName = user.lastName || "";
+                const phone = user.phone || "-";
+                const email = (user.email || "-").toLowerCase();
+
+                return (
+                  <tr key={user.id}>
+                    <td className="fw-semibold ps-4">{`${firstName} ${lastName}`.trim() || "-"}</td>
+                    <td className="text-center">{phone}</td>
+                    <td className="text-center">{email}</td>
+                    <td className="text-center">
+                      <button
+                        className="btn btn-primary me-2 px-3"
+                        onClick={() => onEdit(user)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="btn btn-danger px-3"
+                        onClick={() => onDelete(user.id!)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

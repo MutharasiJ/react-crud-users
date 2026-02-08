@@ -14,17 +14,13 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(false);
   const usersPerPage = 5;
 
-  // Load users from API
   const loadUsers = async () => {
-    setLoading(true);
     try {
       const res = await api.getUsers();
-      setUsers(res.data || []);
+      setUsers(res.data);
     } catch (err) {
       console.error("Load users error:", err);
       toast.error("Failed to load users", { theme: "colored" });
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -32,7 +28,6 @@ export default function UsersPage() {
     loadUsers();
   }, []);
 
-  // Save / Update User
   const handleSaveUser = async (user: User) => {
     const duplicate = users.some(
       (u) =>
@@ -66,7 +61,6 @@ export default function UsersPage() {
     }
   };
 
-  // Delete User
   const handleDelete = async (id: string) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this user?"
@@ -83,13 +77,10 @@ export default function UsersPage() {
     }
   };
 
-  // Filter users by search (safe access)
-  const filteredUsers = users.filter((u) => {
-    const fullName = `${u.firstName || ""} ${u.lastName || ""}`;
-    return fullName.toLowerCase().includes(search.toLowerCase());
-  });
+  const filteredUsers = users.filter((u) =>
+    `${u.firstName || ""} ${u.lastName || ""}`.toLowerCase().includes(search.toLowerCase())
+  );
 
-  // Pagination
   const indexOfLast = currentPage * usersPerPage;
   const indexOfFirst = indexOfLast - usersPerPage;
   const currentUsers = filteredUsers.slice(indexOfFirst, indexOfLast);
@@ -99,7 +90,6 @@ export default function UsersPage() {
     <div className="container-fluid px-4 py-5">
       <ToastContainer position="top-right" autoClose={2000} />
 
-      {/* Form */}
       <div className="row justify-content-center mb-4">
         <div className="col-12 col-md-10 col-lg-8">
           <UserForm
@@ -111,7 +101,6 @@ export default function UsersPage() {
         </div>
       </div>
 
-      {/* Search */}
       <div className="row justify-content-center mb-4 mt-4">
         <div className="col-12 col-md-10 col-lg-8">
           <div className="input-group shadow-sm p-2 rounded bg-white">
@@ -129,22 +118,16 @@ export default function UsersPage() {
         </div>
       </div>
 
-      {/* Table */}
       <div className="row justify-content-center">
         <div className="col-12 col-md-10 col-lg-8">
-          {loading ? (
-            <p className="text-center py-5">Loading users...</p>
-          ) : (
-            <UserList
-              users={currentUsers}
-              onEdit={(user) => setEditUser(user)}
-              onDelete={handleDelete}
-            />
-          )}
+          <UserList
+            users={currentUsers}
+            onEdit={(user) => setEditUser(user)}
+            onDelete={handleDelete}
+          />
         </div>
       </div>
 
-      {/* Pagination */}
       {totalPages > 1 && (
         <div className="row justify-content-center mt-3">
           <div className="col-12 col-md-10 col-lg-8 text-center">

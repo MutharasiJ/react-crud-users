@@ -26,19 +26,22 @@ const UserForm: React.FC<Props> = ({
   const [form, setForm] = useState<FormState>(empty);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
 
-  const refs: Record<Exclude<keyof FormState, "id">, React.RefObject<HTMLInputElement | null>> = {
-    firstName: useRef(null),
-    lastName: useRef(null),
-    phone: useRef(null),
-    email: useRef(null),
-  };
+  // refs for each input field
+ const refs = {
+  firstName: useRef<HTMLInputElement>(null),
+  lastName: useRef<HTMLInputElement>(null),
+  phone: useRef<HTMLInputElement>(null),
+  email: useRef<HTMLInputElement>(null),
+} as Record<keyof Omit<FormState, "id">, React.RefObject<HTMLInputElement>>;
+
 
   useEffect(() => {
     if (defaultValues) setForm(defaultValues);
     else setForm(empty);
   }, [defaultValues]);
 
-  const capitalizeFirst = (value: string) => value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+  const capitalizeFirst = (value: string) =>
+    value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
 
   const validators = {
     firstName: (v: string) => /^[A-Z][a-zA-Z]*$/.test(v),
@@ -49,11 +52,12 @@ const UserForm: React.FC<Props> = ({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value: rawValue } = e.target;
-    const key = name as keyof FormState;
+    const key = name as keyof Omit<FormState, "id">;
     let value = rawValue;
 
     if (key === "phone") value = value.replace(/\D/g, "").slice(0, 10);
-    if (key === "firstName" || key === "lastName") value = capitalizeFirst(value.replace(/[^a-zA-Z]/g, ""));
+    if (key === "firstName" || key === "lastName")
+      value = capitalizeFirst(value.replace(/[^a-zA-Z]/g, ""));
 
     setForm((prev) => ({ ...prev, [key]: value }));
     setErrors((prev) => ({ ...prev, [key]: "" }));
@@ -67,7 +71,7 @@ const UserForm: React.FC<Props> = ({
     if (!validators.email(form.email)) newErrors.email = "Enter a valid email address";
     setErrors(newErrors);
 
-    const keys = Object.keys(newErrors) as Array<Exclude<keyof FormState, "id">>;
+    const keys = Object.keys(newErrors) as Array<keyof Omit<FormState, "id">>;
     if (keys.length > 0) refs[keys[0]]?.current?.focus();
 
     return Object.keys(newErrors).length === 0;
@@ -81,6 +85,9 @@ const UserForm: React.FC<Props> = ({
     if (!defaultValues) setForm(empty);
   };
 
+  // fields order
+  const fields: (keyof Omit<FormState, "id">)[] = ["firstName", "lastName", "phone", "email"];
+
   return (
     <div className="container py-4">
       <div className="row justify-content-center">
@@ -92,75 +99,36 @@ const UserForm: React.FC<Props> = ({
               </h3>
 
               <form onSubmit={handleSubmit} noValidate>
-                {/* First Name */}
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">First Name</label>
-                  <input
-                    ref={refs.firstName}
-                    type="text"
-                    name="firstName"
-                    value={form.firstName}
-                    onChange={handleChange}
-                    className={`form-control form-control-lg ${
-                      form.firstName ? (validators.firstName(form.firstName) ? "is-valid" : "is-invalid") : ""
-                    }`}
-                    disabled={loading}
-                  />
-                  <div className="invalid-feedback">{errors.firstName}</div>
-                </div>
+                {fields.map((field) => (
+                  <div className="mb-3" key={field}>
+                    <label className="form-label fw-semibold">
+                      {field === "firstName"
+                        ? "First Name"
+                        : field === "lastName"
+                        ? "Last Name"
+                        : field === "phone"
+                        ? "Phone"
+                        : "Email"}
+                    </label>
+                    <input
+                      ref={refs[field]}
+                      type={field === "email" ? "email" : "text"}
+                      name={field}
+                      value={form[field]}
+                      onChange={handleChange}
+                      className={`form-control form-control-lg ${
+                        form[field]
+                          ? validators[field](form[field])
+                            ? "is-valid"
+                            : "is-invalid"
+                          : ""
+                      }`}
+                      disabled={loading}
+                    />
+                    <div className="invalid-feedback">{errors[field]}</div>
+                  </div>
+                ))}
 
-                {/* Last Name */}
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Last Name</label>
-                  <input
-                    ref={refs.lastName}
-                    type="text"
-                    name="lastName"
-                    value={form.lastName}
-                    onChange={handleChange}
-                    className={`form-control form-control-lg ${
-                      form.lastName ? (validators.lastName(form.lastName) ? "is-valid" : "is-invalid") : ""
-                    }`}
-                    disabled={loading}
-                  />
-                  <div className="invalid-feedback">{errors.lastName}</div>
-                </div>
-
-                {/* Phone */}
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Phone</label>
-                  <input
-                    ref={refs.phone}
-                    type="text"
-                    name="phone"
-                    value={form.phone}
-                    onChange={handleChange}
-                    className={`form-control form-control-lg ${
-                      form.phone ? (validators.phone(form.phone) ? "is-valid" : "is-invalid") : ""
-                    }`}
-                    disabled={loading}
-                  />
-                  <div className="invalid-feedback">{errors.phone}</div>
-                </div>
-
-                {/* Email */}
-                <div className="mb-4">
-                  <label className="form-label fw-semibold">Email</label>
-                  <input
-                    ref={refs.email}
-                    type="email"
-                    name="email"
-                    value={form.email}
-                    onChange={handleChange}
-                    className={`form-control form-control-lg ${
-                      form.email ? (validators.email(form.email) ? "is-valid" : "is-invalid") : ""
-                    }`}
-                    disabled={loading}
-                  />
-                  <div className="invalid-feedback">{errors.email}</div>
-                </div>
-
-                {/* Buttons */}
                 <div className="d-grid gap-3 mt-3">
                   <button
                     type="submit"
