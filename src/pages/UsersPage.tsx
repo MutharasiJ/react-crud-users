@@ -14,13 +14,17 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(false);
   const usersPerPage = 5;
 
+  // Load users from API
   const loadUsers = async () => {
+    setLoading(true);
     try {
       const res = await api.getUsers();
-      setUsers(res.data);
+      setUsers(res.data || []);
     } catch (err) {
       console.error("Load users error:", err);
       toast.error("Failed to load users", { theme: "colored" });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -30,7 +34,6 @@ export default function UsersPage() {
 
   // Save / Update User
   const handleSaveUser = async (user: User) => {
-    // Duplicate check (email or phone)
     const duplicate = users.some(
       (u) =>
         (u.email === user.email || u.phone === user.phone) &&
@@ -63,7 +66,7 @@ export default function UsersPage() {
     }
   };
 
-  // Delete User  (ONLY CHANGE HERE → id: string)
+  // Delete User
   const handleDelete = async (id: string) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this user?"
@@ -80,10 +83,11 @@ export default function UsersPage() {
     }
   };
 
-  // Filter users by search
-  const filteredUsers = users.filter((u) =>
-    `${u.firstName} ${u.lastName}`.toLowerCase().includes(search.toLowerCase())
-  );
+  // Filter users by search (safe access)
+  const filteredUsers = users.filter((u) => {
+    const fullName = `${u.firstName || ""} ${u.lastName || ""}`;
+    return fullName.toLowerCase().includes(search.toLowerCase());
+  });
 
   // Pagination
   const indexOfLast = currentPage * usersPerPage;
@@ -128,11 +132,15 @@ export default function UsersPage() {
       {/* Table */}
       <div className="row justify-content-center">
         <div className="col-12 col-md-10 col-lg-8">
-          <UserList
-            users={currentUsers}
-            onEdit={(user) => setEditUser(user)}
-            onDelete={handleDelete}
-          />
+          {loading ? (
+            <p className="text-center py-5">Loading users...</p>
+          ) : (
+            <UserList
+              users={currentUsers}
+              onEdit={(user) => setEditUser(user)}
+              onDelete={handleDelete}
+            />
+          )}
         </div>
       </div>
 
